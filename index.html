@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pedrofy — Transforme qualquer imagem no Pedro</title>
+  <title>Pedrofy — Transforme qualquer imagem ou desenho no Pedro</title>
   <style>
     :root {
       --bg: #111113;
@@ -35,16 +35,16 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 20px 16px;
       -webkit-font-smoothing: antialiased;
     }
 
     .app {
       width: 100%;
-      max-width: 600px;
+      max-width: 620px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
 
     header {
@@ -52,7 +52,7 @@
     }
 
     h1 {
-      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      font-size: clamp(1.75rem, 4vw, 2.2rem);
       font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1.1;
@@ -64,8 +64,41 @@
 
     .subtitle {
       margin-top: 6px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: var(--text-muted);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #131316;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
     }
 
     .stage-card {
@@ -90,11 +123,16 @@
       align-items: center;
       justify-content: center;
       transition: border-color 0.2s ease;
+      touch-action: none;
     }
 
     .canvas-wrap.dragover {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.25);
+    }
+
+    .canvas-wrap.draw-cursor {
+      cursor: crosshair;
     }
 
     canvas {
@@ -147,7 +185,7 @@
       width: 0%;
       height: 100%;
       background: var(--accent);
-      transition: width 0.05s linear;
+      transition: width 0.08s linear;
     }
 
     .controls {
@@ -156,15 +194,19 @@
       gap: 10px;
     }
 
+    .hidden-panel {
+      display: none !important;
+    }
+
     .btn {
       appearance: none;
       border: 1px solid var(--border);
       background: var(--surface-hover);
       color: var(--text);
       font-family: var(--sans);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      padding: 11px 16px;
+      padding: 10px 14px;
       border-radius: 8px;
       cursor: pointer;
       display: inline-flex;
@@ -200,35 +242,89 @@
       border-color: var(--accent-hover);
     }
 
-    .slider-panel {
+    .btn-active {
+      background: rgba(0, 122, 255, 0.16);
+      border-color: var(--accent);
+      color: #7cc0ff;
+    }
+
+    .draw-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       background: #131316;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      padding: 12px;
     }
 
-    .slider-header {
+    .draw-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.84rem;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-picker {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #111113;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+      border-color: #fff;
+    }
+
+    .brush-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 160px;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
-    .slider-value {
-      font-family: var(--mono);
-      color: var(--text);
-      font-size: 0.82rem;
-    }
-
-    input[type="range"] {
-      width: 100%;
+    .brush-control input[type="range"] {
+      flex: 1;
       accent-color: var(--accent);
       cursor: pointer;
-      height: 6px;
+    }
+
+    .mono-val {
+      font-family: var(--mono);
+      color: var(--text);
+      font-size: 0.78rem;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .draw-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
     }
 
     .meta-bar {
@@ -237,13 +333,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-top: 4px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
     }
 
     .stats {
       font-family: var(--mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       display: flex;
       gap: 12px;
@@ -283,7 +379,8 @@
     }
 
     @media (max-width: 480px) {
-      .controls {
+      .controls,
+      .draw-actions {
         grid-template-columns: 1fr;
       }
     }
@@ -293,15 +390,20 @@
   <main class="app">
     <header>
       <h1>Pedro<span>fy</span></h1>
-      <p class="subtitle">Reorganize os pixels de qualquer imagem para formar o Pedro</p>
+      <p class="subtitle">Grade fixa 200×200 (40.000 px) — envie uma foto ou desenhe ao vivo</p>
     </header>
+
+    <div class="mode-tabs" role="tablist">
+      <button class="tab-btn active" id="tabUpload" type="button">Upload de Imagem</button>
+      <button class="tab-btn" id="tabDraw" type="button">Modo Desenho</button>
+    </div>
 
     <section class="stage-card">
       <div class="canvas-wrap" id="dropZone">
-        <canvas id="canvas" width="512" height="512"></canvas>
+        <canvas id="canvas" width="600" height="600"></canvas>
         <div class="empty-overlay" id="emptyOverlay">
-          <p>Envie ou arraste uma imagem aqui</p>
-          <small>Os pixels da sua foto serão reorganizados no destino</small>
+          <p id="overlayTitle">Envie ou arraste uma imagem aqui</p>
+          <small id="overlaySub">Os 40.000 pixels serão reorganizados para formar o Pedro</small>
         </div>
       </div>
 
@@ -309,7 +411,8 @@
         <div class="progress-bar" id="progressBar"></div>
       </div>
 
-      <div class="controls">
+      <!-- Controles do Modo Upload -->
+      <div class="controls" id="uploadControls">
         <label class="btn btn-primary" for="sourceInput">
           Enviar imagem
         </label>
@@ -318,17 +421,35 @@
         </button>
       </div>
 
-      <div class="slider-panel">
-        <div class="slider-header">
-          <span>Resolução da grade</span>
-          <span class="slider-value" id="resLabel">128×128 (16.384 px)</span>
+      <!-- Controles do Modo Desenho -->
+      <div class="draw-toolbar hidden-panel" id="drawControls">
+        <div class="draw-row">
+          <div class="color-group" id="swatches">
+            <input type="color" class="color-picker" id="colorPicker" value="#e0a96d" title="Cor do pincel">
+            <button type="button" class="swatch" data-color="#111113" style="background:#111113" title="Preto"></button>
+            <button type="button" class="swatch" data-color="#f4f4f5" style="background:#f4f4f5" title="Branco"></button>
+            <button type="button" class="swatch" data-color="#c28550" style="background:#c28550" title="Caramelo"></button>
+            <button type="button" class="swatch" data-color="#6b4423" style="background:#6b4423" title="Marrom"></button>
+            <button type="button" class="swatch" data-color="#d9383a" style="background:#d9383a" title="Vermelho"></button>
+            <button type="button" class="swatch" data-color="#007aff" style="background:#007aff" title="Azul"></button>
+          </div>
+          <div class="brush-control">
+            <span>Pincel</span>
+            <input type="range" id="brushSlider" min="4" max="28" step="2" value="12">
+            <span class="mono-val" id="brushLabel">12 px</span>
+          </div>
         </div>
-        <input type="range" id="resSlider" min="64" max="200" step="8" value="128">
+
+        <div class="draw-actions">
+          <button class="btn btn-active" id="rainbowBtn" type="button">Arco-íris: ON</button>
+          <button class="btn" id="fillRestBtn" type="button">Completar Pedro</button>
+          <button class="btn" id="clearDrawBtn" type="button">Limpar</button>
+        </div>
       </div>
 
       <div class="meta-bar">
         <div class="stats">
-          <span id="statMatch">Pareamento: —</span>
+          <span id="statPrimary">Grade: 200×200</span>
           <span id="statFps">FPS: —</span>
         </div>
         <label class="btn-ghost" for="targetInput" title="Carregar outra imagem de destino localmente">
@@ -345,33 +466,46 @@
 
   <script>
     (() => {
-      const CANVAS_SIZE = 512;
-      const DURATION_MS = 3800;
+      const GRID_SIZE = 200;
+      const TOTAL_PIXELS = GRID_SIZE * GRID_SIZE; // 40.000 fixo
+      const CELL_SIZE = 3;
+      const CANVAS_SIZE = GRID_SIZE * CELL_SIZE;  // 600x600 exato
+      const UPLOAD_DURATION_MS = 3800;
       const MAX_DELAY = 0.22;
 
       const canvas = document.getElementById('canvas');
       const ctx = canvas.getContext('2d', { alpha: false });
       const dropZone = document.getElementById('dropZone');
       const emptyOverlay = document.getElementById('emptyOverlay');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlaySub = document.getElementById('overlaySub');
+      const tabUpload = document.getElementById('tabUpload');
+      const tabDraw = document.getElementById('tabDraw');
+      const uploadControls = document.getElementById('uploadControls');
+      const drawControls = document.getElementById('drawControls');
       const sourceInput = document.getElementById('sourceInput');
       const targetInput = document.getElementById('targetInput');
       const playBtn = document.getElementById('playBtn');
-      const resSlider = document.getElementById('resSlider');
-      const resLabel = document.getElementById('resLabel');
+      const colorPicker = document.getElementById('colorPicker');
+      const brushSlider = document.getElementById('brushSlider');
+      const brushLabel = document.getElementById('brushLabel');
+      const rainbowBtn = document.getElementById('rainbowBtn');
+      const fillRestBtn = document.getElementById('fillRestBtn');
+      const clearDrawBtn = document.getElementById('clearDrawBtn');
       const progressBar = document.getElementById('progressBar');
-      const statMatch = document.getElementById('statMatch');
+      const statPrimary = document.getElementById('statPrimary');
       const statFps = document.getElementById('statFps');
       const statusNote = document.getElementById('statusNote');
 
-      // Buffer offscreen para extrair pixels redimensionados
       const samplerCanvas = document.createElement('canvas');
+      samplerCanvas.width = GRID_SIZE;
+      samplerCanvas.height = GRID_SIZE;
       const samplerCtx = samplerCanvas.getContext('2d', { willReadFrequently: true });
 
-      // Buffer de renderização direta em Uint32Array para garantir 60 FPS mesmo em 200x200
       const frameImageData = ctx.createImageData(CANVAS_SIZE, CANVAS_SIZE);
       const frameBuf32 = new Uint32Array(frameImageData.data.buffer);
+      const settledBuf32 = new Uint32Array(CANVAS_SIZE * CANVAS_SIZE);
 
-      // Detecta endianness para empacotamento rápido de cor RGBA -> Uint32
       const isLittleEndian = (() => {
         const b = new ArrayBuffer(4);
         new Uint32Array(b)[0] = 0x11223344;
@@ -384,34 +518,110 @@
 
       const BG_COLOR = packColor(11, 11, 13);
 
-      // Estado da aplicação
-      let gridSize = parseInt(resSlider.value, 10);
+      // Estado geral
+      let mode = 'upload'; // 'upload' | 'draw'
       let sourceImg = null;
       let targetImg = null;
       let targetLabel = 'pedro.jpg';
+      let targetPixelsCache = null;
 
-      // TypedArrays das partículas (evita GC durante a animação)
-      let count = 0;
-      let startX = null;
-      let startY = null;
-      let targetX = null;
-      let targetY = null;
-      let colors = null;
-      let phases = null;
-      let delays = null;
+      // Estado do Modo Upload
+      let uStartX = null;
+      let uStartY = null;
+      let uTargetX = null;
+      let uTargetY = null;
+      let uColors = null;
+      let uPhases = null;
+      let uDelays = null;
+      let uploadReady = false;
+      let uploadPlaying = false;
+      let uploadStartTime = 0;
+
+      // Estado do Modo Desenho
+      // 512 buckets RGB (8x8x8) para encontrar o pixel livre mais próximo em cor em O(1)
+      let colorBuckets = [];
+      let bucketSearchOrder = [];
+      let settledCount = 0;
+      let isDrawing = false;
+      let lastDrawX = 0;
+      let lastDrawY = 0;
+      let rainbowMode = true;
+      let rainbowHue = 0;
+      let brushRadius = parseInt(brushSlider.value, 10);
+
+      // Pool de partículas em voo no Modo Desenho (SoA para performance)
+      const MAX_FLYING = TOTAL_PIXELS;
+      let flyCount = 0;
+      const fSx = new Float32Array(MAX_FLYING);
+      const fSy = new Float32Array(MAX_FLYING);
+      const fTx = new Float32Array(MAX_FLYING);
+      const fTy = new Float32Array(MAX_FLYING);
+      const fCol = new Uint32Array(MAX_FLYING);
+      const fPhase = new Float32Array(MAX_FLYING);
+      const fBorn = new Float32Array(MAX_FLYING);
+      const fDur = new Float32Array(MAX_FLYING);
 
       let animId = null;
-      let startTime = 0;
-      let isPlaying = false;
       let fpsFrames = 0;
       let fpsLastCheck = performance.now();
+
+      // Pré-calcula ordem de busca de buckets vizinhos (8x8x8) por distância RGB
+      (() => {
+        const offsets = [];
+        for (let dr = -7; dr <= 7; dr++) {
+          for (let dg = -7; dg <= 7; dg++) {
+            for (let db = -7; db <= 7; db++) {
+              offsets.push({ dr, dg, db, d2: dr * dr + dg * dg + db * db });
+            }
+          }
+        }
+        offsets.sort((a, b) => a.d2 - b.d2);
+        bucketSearchOrder = offsets;
+      })();
 
       function setStatus(msg, isWarn = false) {
         statusNote.textContent = msg;
         statusNote.classList.toggle('warn', isWarn);
       }
 
-      // Gera um alvo procedural de fallback caso pedro.jpg não esteja acessível
+      function hexToRgb(hex) {
+        const v = parseInt(hex.slice(1), 16);
+        return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+      }
+
+      function hslToRgb(h, s, l) {
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = l - c / 2;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; }
+        else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; }
+        else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        return [
+          Math.round((r + m) * 255),
+          Math.round((g + m) * 255),
+          Math.round((b + m) * 255)
+        ];
+      }
+
+      function stampCell(buf, ix, iy, col) {
+        let row = iy * CANVAS_SIZE + ix;
+        buf[row] = col;
+        buf[row + 1] = col;
+        buf[row + 2] = col;
+        row += CANVAS_SIZE;
+        buf[row] = col;
+        buf[row + 1] = col;
+        buf[row + 2] = col;
+        row += CANVAS_SIZE;
+        buf[row] = col;
+        buf[row + 1] = col;
+        buf[row + 2] = col;
+      }
+
       function createFallbackTarget() {
         const c = document.createElement('canvas');
         c.width = 256;
@@ -424,19 +634,16 @@
         g.fillStyle = bg;
         g.fillRect(0, 0, 256, 256);
 
-        // Silhueta estilizada simples como placeholder
         g.fillStyle = '#d97706';
         g.beginPath();
         g.arc(128, 138, 72, 0, Math.PI * 2);
         g.fill();
 
-        // Orelhas
         g.beginPath();
         g.moveTo(68, 102); g.lineTo(58, 42); g.lineTo(106, 76);
         g.moveTo(188, 102); g.lineTo(198, 42); g.lineTo(150, 76);
         g.fill();
 
-        // Olhos
         g.fillStyle = '#111113';
         g.beginPath();
         g.arc(102, 130, 11, 0, Math.PI * 2);
@@ -449,7 +656,6 @@
         g.arc(157, 126, 3.5, 0, Math.PI * 2);
         g.fill();
 
-        // Focinho
         g.fillStyle = '#f43f5e';
         g.beginPath();
         g.moveTo(128, 154); g.lineTo(118, 144); g.lineTo(138, 144);
@@ -461,38 +667,32 @@
         return img;
       }
 
-      // Redimensiona com recorte central (cover) e extrai os pixels
-      function extractPixels(img, size) {
-        samplerCanvas.width = size;
-        samplerCanvas.height = size;
-
+      function extractPixels(img) {
         const iw = img.naturalWidth || img.width;
         const ih = img.naturalHeight || img.height;
-        const scale = Math.max(size / iw, size / ih);
-        const sw = size / scale;
-        const sh = size / scale;
+        const scale = Math.max(GRID_SIZE / iw, GRID_SIZE / ih);
+        const sw = GRID_SIZE / scale;
+        const sh = GRID_SIZE / scale;
         const sx = (iw - sw) * 0.5;
         const sy = (ih - sh) * 0.5;
 
-        samplerCtx.clearRect(0, 0, size, size);
-        samplerCtx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+        samplerCtx.clearRect(0, 0, GRID_SIZE, GRID_SIZE);
+        samplerCtx.drawImage(img, sx, sy, sw, sh, 0, 0, GRID_SIZE, GRID_SIZE);
 
-        const data = samplerCtx.getImageData(0, 0, size, size).data;
-        const total = size * size;
-        const pixels = new Array(total);
+        const data = samplerCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
+        const pixels = new Array(TOTAL_PIXELS);
 
-        for (let i = 0; i < total; i++) {
+        for (let i = 0; i < TOTAL_PIXELS; i++) {
           const p = i * 4;
           const r = data[p];
           const g = data[p + 1];
           const b = data[p + 2];
           pixels[i] = {
-            x: i % size,
-            y: (i / size) | 0,
+            x: i % GRID_SIZE,
+            y: (i / GRID_SIZE) | 0,
             r,
             g,
             b,
-            // Eixos perceptuais (Luminância, Vermelho-Azul, Verde-Magenta)
             lum: 0.299 * r + 0.587 * g + 0.114 * b,
             rb: r - b,
             gm: g - 0.5 * (r + b)
@@ -501,8 +701,6 @@
         return pixels;
       }
 
-      // Ordenação particionada em 3 eixos de cor (Y -> R-B -> G-M)
-      // Garante correspondência 1-para-1 muito fiel em poucos milissegundos
       function sortByColorBuckets(arr) {
         const n = arr.length;
         arr.sort((a, b) => a.lum - b.lum);
@@ -530,98 +728,316 @@
         }
       }
 
-      function buildParticles() {
-        if (!sourceImg || !targetImg) return false;
+      // ================= MODO DESENHO =================
 
-        const t0 = performance.now();
-        let srcPixels, dstPixels;
+      function resetDrawState() {
+        if (!targetPixelsCache) return;
 
-        try {
-          srcPixels = extractPixels(sourceImg, gridSize);
-          dstPixels = extractPixels(targetImg, gridSize);
-        } catch (err) {
-          setStatus('Bloqueio de segurança do navegador em arquivo local (CORS). Use um servidor local ou clique em "Trocar foto de destino".', true);
-          return false;
+        colorBuckets = Array.from({ length: 512 }, () => []);
+        for (let i = 0; i < TOTAL_PIXELS; i++) {
+          const p = targetPixelsCache[i];
+          const bi = ((p.r >> 5) << 6) | ((p.g >> 5) << 3) | (p.b >> 5);
+          colorBuckets[bi].push(i);
         }
 
-        sortByColorBuckets(srcPixels);
-        sortByColorBuckets(dstPixels);
-
-        count = gridSize * gridSize;
-        startX = new Float32Array(count);
-        startY = new Float32Array(count);
-        targetX = new Float32Array(count);
-        targetY = new Float32Array(count);
-        colors = new Uint32Array(count);
-        phases = new Float32Array(count);
-        delays = new Float32Array(count);
-
-        const scale = CANVAS_SIZE / gridSize;
-        const half = CANVAS_SIZE * 0.5;
-
-        for (let i = 0; i < count; i++) {
-          const s = srcPixels[i];
-          const d = dstPixels[i];
-
-          const sx = s.x * scale;
-          const sy = s.y * scale;
-          const tx = d.x * scale;
-          const ty = d.y * scale;
-
-          startX[i] = sx;
-          startY[i] = sy;
-          targetX[i] = tx;
-          targetY[i] = ty;
-          colors[i] = packColor(s.r, s.g, s.b);
-
-          // Fase única para ruído orgânico
-          phases[i] = ((s.x * 73856093) ^ (s.y * 19349663)) % 628 / 100;
-
-          // Pequeno atraso radial para a imagem se desmanchar como fluido
-          const dist = Math.hypot(sx - half, sy - half) / (half * 1.42);
-          delays[i] = dist * MAX_DELAY;
+        // Embaralha internamente cada bucket para formação orgânica
+        for (let b = 0; b < 512; b++) {
+          const arr = colorBuckets[b];
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = (Math.random() * (i + 1)) | 0;
+            const tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+          }
         }
 
-        const elapsed = (performance.now() - t0).toFixed(1);
-        statMatch.textContent = `Pareamento: ${elapsed} ms`;
-        playBtn.disabled = false;
-        emptyOverlay.classList.add('hidden');
+        settledBuf32.fill(BG_COLOR);
+        frameBuf32.fill(BG_COLOR);
+        ctx.putImageData(frameImageData, 0, 0);
+
+        flyCount = 0;
+        settledCount = 0;
+        progressBar.style.width = '0%';
+        if (mode === 'draw') {
+          statPrimary.textContent = `Formado: 0 / ${TOTAL_PIXELS.toLocaleString('pt-BR')}`;
+          emptyOverlay.classList.remove('hidden');
+        }
+      }
+
+      function claimNearestTargetSlot(r, g, b) {
+        const br = r >> 5;
+        const bg = g >> 5;
+        const bb = b >> 5;
+        const directIdx = (br << 6) | (bg << 3) | bb;
+
+        if (colorBuckets[directIdx].length > 0) {
+          return colorBuckets[directIdx].pop();
+        }
+
+        for (let i = 1; i < bucketSearchOrder.length; i++) {
+          const o = bucketSearchOrder[i];
+          const nr = br + o.dr;
+          const ng = bg + o.dg;
+          const nb = bb + o.db;
+          if (nr < 0 || nr > 7 || ng < 0 || ng > 7 || nb < 0 || nb > 7) continue;
+          const bi = (nr << 6) | (ng << 3) | nb;
+          if (colorBuckets[bi].length > 0) {
+            return colorBuckets[bi].pop();
+          }
+        }
+        return -1;
+      }
+
+      function spawnDrawParticle(sx, sy, r, g, b, now) {
+        if (flyCount >= MAX_FLYING) return false;
+        const slotIdx = claimNearestTargetSlot(r, g, b);
+        if (slotIdx === -1) return false;
+
+        const target = targetPixelsCache[slotIdx];
+        const idx = flyCount++;
+
+        fSx[idx] = sx;
+        fSy[idx] = sy;
+        fTx[idx] = target.x * CELL_SIZE;
+        fTy[idx] = target.y * CELL_SIZE;
+        fCol[idx] = packColor(r, g, b);
+        fPhase[idx] = Math.random() * Math.PI * 2;
+        // Pequeno atraso para o traço aparecer visível antes de se desmanchar
+        fBorn[idx] = now + 90 + Math.random() * 110;
+        fDur[idx] = 1250 + Math.random() * 750;
         return true;
       }
 
-      // Renderiza um quadro específico (progress entre 0 e 1)
-      function renderFrame(progress) {
+      function paintStamp(cx, cy) {
+        if (!targetPixelsCache) return;
+        emptyOverlay.classList.add('hidden');
+
+        const now = performance.now();
+        let baseRgb;
+        if (rainbowMode) {
+          rainbowHue = (rainbowHue + 1.8) % 360;
+          // Alterna leve luminosidade para cobrir tons claros e escuros do Pedro
+          const lum = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.004));
+          baseRgb = hslToRgb(rainbowHue, 0.72, lum);
+        } else {
+          baseRgb = hexToRgb(colorPicker.value);
+        }
+
+        const r2 = brushRadius * brushRadius;
+        const step = CELL_SIZE;
+
+        for (let dy = -brushRadius; dy <= brushRadius; dy += step) {
+          for (let dx = -brushRadius; dx <= brushRadius; dx += step) {
+            if (dx * dx + dy * dy > r2) continue;
+            // Densidade controlada para não saturar 40.000 px em meio segundo
+            if (Math.random() > 0.65) continue;
+
+            const px = cx + dx;
+            const py = cy + dy;
+            if (px < 0 || px >= CANVAS_SIZE - CELL_SIZE || py < 0 || py >= CANVAS_SIZE - CELL_SIZE) continue;
+
+            const jitter = ((Math.random() - 0.5) * 14) | 0;
+            const r = Math.max(0, Math.min(255, baseRgb[0] + jitter));
+            const g = Math.max(0, Math.min(255, baseRgb[1] + jitter));
+            const b = Math.max(0, Math.min(255, baseRgb[2] + jitter));
+
+            if (!spawnDrawParticle(px, py, r, g, b, now)) return;
+          }
+        }
+      }
+
+      function fillRemainingWithParticles() {
+        if (!targetPixelsCache) return;
+        emptyOverlay.classList.add('hidden');
+        const now = performance.now();
+
+        for (let b = 0; b < 512; b++) {
+          const arr = colorBuckets[b];
+          while (arr.length > 0 && flyCount < MAX_FLYING) {
+            const slotIdx = arr.pop();
+            const target = targetPixelsCache[slotIdx];
+            const idx = flyCount++;
+
+            // Nasce de pontos aleatórios nas bordas/tela com a cor do destino
+            fSx[idx] = Math.random() * (CANVAS_SIZE - CELL_SIZE);
+            fSy[idx] = Math.random() * (CANVAS_SIZE - CELL_SIZE);
+            fTx[idx] = target.x * CELL_SIZE;
+            fTy[idx] = target.y * CELL_SIZE;
+            fCol[idx] = packColor(target.r, target.g, target.b);
+            fPhase[idx] = Math.random() * Math.PI * 2;
+            fBorn[idx] = now + Math.random() * 450;
+            fDur[idx] = 1400 + Math.random() * 900;
+          }
+        }
+      }
+
+      function renderDrawFrame(now) {
+        frameBuf32.set(settledBuf32);
+
+        const half = CANVAS_SIZE * 0.5;
+        const maxPos = CANVAS_SIZE - CELL_SIZE;
+        const freq = 0.015;
+        const turbAmp = 44;
+
+        let i = 0;
+        while (i < flyCount) {
+          const elapsed = now - fBorn[i];
+          const dur = fDur[i];
+
+          if (elapsed <= 0) {
+            // Ainda esperando o breve atraso no local desenhado
+            const ix = Math.max(0, Math.min(maxPos, fSx[i] | 0));
+            const iy = Math.max(0, Math.min(maxPos, fSy[i] | 0));
+            stampCell(frameBuf32, ix, iy, fCol[i]);
+            i++;
+            continue;
+          }
+
+          if (elapsed >= dur) {
+            // Chegou ao destino: fixa no buffer permanente
+            const tx = fTx[i] | 0;
+            const ty = fTy[i] | 0;
+            const col = fCol[i];
+            stampCell(settledBuf32, tx, ty, col);
+            stampCell(frameBuf32, tx, ty, col);
+            settledCount++;
+
+            // Remove partícula em O(1) trocando pela última
+            const last = --flyCount;
+            if (i < last) {
+              fSx[i] = fSx[last];
+              fSy[i] = fSy[last];
+              fTx[i] = fTx[last];
+              fTy[i] = fTy[last];
+              fCol[i] = fCol[last];
+              fPhase[i] = fPhase[last];
+              fBorn[i] = fBorn[last];
+              fDur[i] = fDur[last];
+            }
+            continue;
+          }
+
+          const t = elapsed / dur;
+          const e = t < 0.5
+            ? 4 * t * t * t
+            : 1 - Math.pow(-2 * t + 2, 3) * 0.5;
+
+          const sx = fSx[i];
+          const sy = fSy[i];
+          const bx = sx + (fTx[i] - sx) * e;
+          const by = sy + (fTy[i] - sy) * e;
+
+          const env = Math.sin(t * Math.PI);
+          const envSq = env * env;
+          const timeShift = t * 6.283185;
+          const angle = Math.sin(bx * freq + timeShift) * Math.cos(by * freq - timeShift) * 6.283185
+                      + Math.cos((bx - by) * 0.011 + fPhase[i]) * 1.3;
+
+          const swirlX = -(by - half) * 0.24;
+          const swirlY = (bx - half) * 0.24;
+
+          let ix = (bx + (Math.cos(angle) * turbAmp + swirlX) * envSq) | 0;
+          let iy = (by + (Math.sin(angle) * turbAmp + swirlY) * envSq) | 0;
+
+          if (ix < 0) ix = 0;
+          else if (ix > maxPos) ix = maxPos;
+          if (iy < 0) iy = 0;
+          else if (iy > maxPos) iy = maxPos;
+
+          stampCell(frameBuf32, ix, iy, fCol[i]);
+          i++;
+        }
+
+        ctx.putImageData(frameImageData, 0, 0);
+
+        const totalActive = settledCount + flyCount;
+        const pct = (totalActive / TOTAL_PIXELS) * 100;
+        progressBar.style.width = `${pct.toFixed(1)}%`;
+        statPrimary.textContent = `Formado: ${settledCount.toLocaleString('pt-BR')} / 40.000`;
+      }
+
+      // ================= MODO UPLOAD =================
+
+      function buildUploadParticles() {
+        if (!sourceImg || !targetPixelsCache) return false;
+
+        const t0 = performance.now();
+        let srcPixels;
+        try {
+          srcPixels = extractPixels(sourceImg);
+        } catch (err) {
+          setStatus('Erro ao ler imagem enviada.', true);
+          return false;
+        }
+
+        const dstPixels = targetPixelsCache.slice();
+        sortByColorBuckets(srcPixels);
+        sortByColorBuckets(dstPixels);
+
+        uStartX = new Float32Array(TOTAL_PIXELS);
+        uStartY = new Float32Array(TOTAL_PIXELS);
+        uTargetX = new Float32Array(TOTAL_PIXELS);
+        uTargetY = new Float32Array(TOTAL_PIXELS);
+        uColors = new Uint32Array(TOTAL_PIXELS);
+        uPhases = new Float32Array(TOTAL_PIXELS);
+        uDelays = new Float32Array(TOTAL_PIXELS);
+
+        const half = CANVAS_SIZE * 0.5;
+
+        for (let i = 0; i < TOTAL_PIXELS; i++) {
+          const s = srcPixels[i];
+          const d = dstPixels[i];
+
+          const sx = s.x * CELL_SIZE;
+          const sy = s.y * CELL_SIZE;
+          uStartX[i] = sx;
+          uStartY[i] = sy;
+          uTargetX[i] = d.x * CELL_SIZE;
+          uTargetY[i] = d.y * CELL_SIZE;
+          uColors[i] = packColor(s.r, s.g, s.b);
+          uPhases[i] = (((s.x * 73856093) ^ (s.y * 19349663)) % 628) / 100;
+
+          const dist = Math.hypot(sx - half, sy - half) / (half * 1.42);
+          uDelays[i] = dist * MAX_DELAY;
+        }
+
+        const elapsed = (performance.now() - t0).toFixed(1);
+        uploadReady = true;
+        playBtn.disabled = false;
+        if (mode === 'upload') {
+          statPrimary.textContent = `Pareamento: ${elapsed} ms`;
+          emptyOverlay.classList.add('hidden');
+        }
+        return true;
+      }
+
+      function renderUploadFrame(progress) {
         frameBuf32.fill(BG_COLOR);
 
-        const cell = Math.max(1, Math.ceil(CANVAS_SIZE / gridSize));
         const half = CANVAS_SIZE * 0.5;
-        const maxPos = CANVAS_SIZE - cell;
+        const maxPos = CANVAS_SIZE - CELL_SIZE;
         const invSpan = 1 / (1 - MAX_DELAY);
-
-        // Frequência e amplitude da turbulência fluida
-        const freq = 0.014;
+        const freq = 0.013;
         const timeShift = progress * Math.PI * 2.2;
-        const turbAmp = 54;
+        const turbAmp = 58;
 
-        for (let i = 0; i < count; i++) {
-          let localT = (progress - delays[i]) * invSpan;
+        for (let i = 0; i < TOTAL_PIXELS; i++) {
+          let localT = (progress - uDelays[i]) * invSpan;
           if (localT < 0) localT = 0;
           else if (localT > 1) localT = 1;
 
-          // EaseInOutCubic
           const e = localT < 0.5
             ? 4 * localT * localT * localT
             : 1 - Math.pow(-2 * localT + 2, 3) * 0.5;
 
-          const sx = startX[i];
-          const sy = startY[i];
-          const bx = sx + (targetX[i] - sx) * e;
-          const by = sy + (targetY[i] - sy) * e;
+          const sx = uStartX[i];
+          const sy = uStartY[i];
+          const bx = sx + (uTargetX[i] - sx) * e;
+          const by = sy + (uTargetY[i] - sy) * e;
 
           let px = bx;
           let py = by;
 
-          // Aplica redemoinho + campo de ruído trigonométrico apenas no meio do trajeto
           if (localT > 0.0001 && localT < 0.9999) {
             const env = Math.sin(localT * Math.PI);
             const envSq = env * env;
@@ -629,13 +1045,10 @@
             const nx = bx * freq;
             const ny = by * freq;
             const angle = Math.sin(nx + timeShift) * Math.cos(ny - timeShift) * 6.283185
-                        + Math.cos((nx - ny) * 0.75 + phases[i]) * 1.4;
+                        + Math.cos((nx - ny) * 0.75 + uPhases[i]) * 1.4;
 
-            // Componente sutil de vórtice central
-            const dx = bx - half;
-            const dy = by - half;
-            const swirlX = -dy * 0.32;
-            const swirlY = dx * 0.32;
+            const swirlX = -(by - half) * 0.32;
+            const swirlY = (bx - half) * 0.32;
 
             px += (Math.cos(angle) * turbAmp + swirlX) * envSq;
             py += (Math.sin(angle) * turbAmp + swirlY) * envSq;
@@ -648,28 +1061,35 @@
           if (iy < 0) iy = 0;
           else if (iy > maxPos) iy = maxPos;
 
-          const col = colors[i];
-          let rowOffset = iy * CANVAS_SIZE + ix;
-
-          for (let dy = 0; dy < cell; dy++) {
-            for (let dx = 0; dx < cell; dx++) {
-              frameBuf32[rowOffset + dx] = col;
-            }
-            rowOffset += CANVAS_SIZE;
-          }
+          stampCell(frameBuf32, ix, iy, uColors[i]);
         }
 
         ctx.putImageData(frameImageData, 0, 0);
       }
 
-      function animate(now) {
-        if (!isPlaying) return;
+      function startUploadAnimation() {
+        if (!uploadReady) return;
+        uploadPlaying = true;
+        uploadStartTime = performance.now();
+        setStatus('Reorganizando 40.000 pixels...');
+      }
 
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / DURATION_MS, 1);
+      // ================= LOOP PRINCIPAL =================
 
-        renderFrame(progress);
-        progressBar.style.width = `${(progress * 100).toFixed(1)}%`;
+      function tick(now) {
+        if (mode === 'upload') {
+          if (uploadPlaying && uploadReady) {
+            const progress = Math.min((now - uploadStartTime) / UPLOAD_DURATION_MS, 1);
+            renderUploadFrame(progress);
+            progressBar.style.width = `${(progress * 100).toFixed(1)}%`;
+            if (progress >= 1) {
+              uploadPlaying = false;
+              setStatus(`Concluído (${targetLabel})`);
+            }
+          }
+        } else {
+          renderDrawFrame(now);
+        }
 
         fpsFrames++;
         if (now - fpsLastCheck >= 400) {
@@ -679,23 +1099,64 @@
           fpsLastCheck = now;
         }
 
-        if (progress < 1) {
-          animId = requestAnimationFrame(animate);
+        animId = requestAnimationFrame(tick);
+      }
+
+      // ================= TROCA DE MODO E IMAGENS =================
+
+      function setMode(nextMode) {
+        if (mode === nextMode) return;
+        mode = nextMode;
+        isDrawing = false;
+
+        tabUpload.classList.toggle('active', mode === 'upload');
+        tabDraw.classList.toggle('active', mode === 'draw');
+        uploadControls.classList.toggle('hidden-panel', mode !== 'upload');
+        drawControls.classList.toggle('hidden-panel', mode !== 'draw');
+        dropZone.classList.toggle('draw-cursor', mode === 'draw');
+
+        if (mode === 'upload') {
+          overlayTitle.textContent = 'Envie ou arraste uma imagem aqui';
+          overlaySub.textContent = 'Os 40.000 pixels serão reorganizados para formar o Pedro';
+          if (uploadReady) {
+            emptyOverlay.classList.add('hidden');
+            renderUploadFrame(uploadPlaying ? 0 : 1);
+            progressBar.style.width = uploadPlaying ? '0%' : '100%';
+          } else {
+            frameBuf32.fill(BG_COLOR);
+            ctx.putImageData(frameImageData, 0, 0);
+            emptyOverlay.classList.remove('hidden');
+            progressBar.style.width = '0%';
+            statPrimary.textContent = 'Grade: 200×200';
+          }
         } else {
-          isPlaying = false;
-          setStatus(`Concluído (${targetLabel})`);
+          uploadPlaying = false;
+          overlayTitle.textContent = 'Desenhe livremente na tela';
+          overlaySub.textContent = 'Cada traço se desmancha e vira parte do Pedro ao vivo';
+          if (settledCount === 0 && flyCount === 0) {
+            frameBuf32.fill(BG_COLOR);
+            ctx.putImageData(frameImageData, 0, 0);
+            emptyOverlay.classList.remove('hidden');
+          } else {
+            emptyOverlay.classList.add('hidden');
+          }
+          setStatus(`Modo desenho ativo (${targetLabel})`);
         }
       }
 
-      function startAnimation() {
-        if (!count) return;
-        if (animId) cancelAnimationFrame(animId);
-        isPlaying = true;
-        startTime = performance.now();
-        fpsFrames = 0;
-        fpsLastCheck = startTime;
-        setStatus('Reorganizando pixels...');
-        animId = requestAnimationFrame(animate);
+      function applyTargetImage(img, label) {
+        try {
+          targetPixelsCache = extractPixels(img);
+        } catch (err) {
+          return false;
+        }
+        targetImg = img;
+        targetLabel = label;
+        resetDrawState();
+        if (sourceImg && buildUploadParticles() && mode === 'upload') {
+          startUploadAnimation();
+        }
+        return true;
       }
 
       function loadFileAsImage(file, callback) {
@@ -716,39 +1177,42 @@
       function handleSourceFile(file) {
         loadFileAsImage(file, (img) => {
           sourceImg = img;
-          if (buildParticles()) {
-            renderFrame(0);
-            setTimeout(startAnimation, 220);
+          if (mode !== 'upload') setMode('upload');
+          if (buildUploadParticles()) {
+            renderUploadFrame(0);
+            setTimeout(startUploadAnimation, 180);
           }
         });
       }
 
-      // Carrega pedro.jpg por padrão
       function loadDefaultTarget() {
         const img = new Image();
         img.onload = () => {
-          try {
-            // Testa leitura para detectar bloqueio CORS em file://
-            extractPixels(img, 8);
-            targetImg = img;
-            targetLabel = 'pedro.jpg';
-            setStatus('Destino pronto: pedro.jpg');
-            if (sourceImg && buildParticles()) startAnimation();
-          } catch (e) {
-            targetImg = createFallbackTarget();
-            targetLabel = 'placeholder';
-            setStatus('pedro.jpg bloqueado por CORS local (file://). Clique em "Trocar foto de destino" para selecioná-lo.', true);
+          if (applyTargetImage(img, 'pedro.jpg')) {
+            setStatus('Destino pronto: pedro.jpg (200×200)');
+          } else {
+            const fb = createFallbackTarget();
+            fb.onload = () => {
+              applyTargetImage(fb, 'placeholder');
+              setStatus('pedro.jpg bloqueado por CORS local (file://). Use um servidor local ou clique em "Trocar foto de destino".', true);
+            };
           }
         };
         img.onerror = () => {
-          targetImg = createFallbackTarget();
-          targetLabel = 'placeholder';
-          setStatus('pedro.jpg não encontrado na pasta. Usando alvo padrão ou clique em "Trocar foto de destino".', true);
+          const fb = createFallbackTarget();
+          fb.onload = () => {
+            applyTargetImage(fb, 'placeholder');
+            setStatus('pedro.jpg não encontrado na pasta. Usando alvo padrão ou clique em "Trocar foto de destino".', true);
+          };
         };
         img.src = 'pedro.jpg';
       }
 
-      // Eventos
+      // ================= EVENTOS =================
+
+      tabUpload.addEventListener('click', () => setMode('upload'));
+      tabDraw.addEventListener('click', () => setMode('draw'));
+
       sourceInput.addEventListener('change', (e) => {
         if (e.target.files[0]) handleSourceFile(e.target.files[0]);
       });
@@ -757,34 +1221,89 @@
         const file = e.target.files[0];
         if (!file) return;
         loadFileAsImage(file, (img) => {
-          targetImg = img;
-          targetLabel = file.name;
-          setStatus(`Destino alterado para: ${file.name}`);
-          if (sourceImg && buildParticles()) startAnimation();
+          if (applyTargetImage(img, file.name)) {
+            setStatus(`Destino alterado para: ${file.name}`);
+          }
         });
       });
 
       playBtn.addEventListener('click', () => {
-        if (sourceImg && targetImg) startAnimation();
+        if (uploadReady) startUploadAnimation();
       });
 
-      resSlider.addEventListener('input', () => {
-        gridSize = parseInt(resSlider.value, 10);
-        const total = (gridSize * gridSize).toLocaleString('pt-BR');
-        resLabel.textContent = `${gridSize}×${gridSize} (${total} px)`;
+      brushSlider.addEventListener('input', () => {
+        brushRadius = parseInt(brushSlider.value, 10);
+        brushLabel.textContent = `${brushRadius} px`;
       });
 
-      resSlider.addEventListener('change', () => {
-        if (sourceImg && targetImg && buildParticles()) {
-          startAnimation();
+      colorPicker.addEventListener('input', () => {
+        rainbowMode = false;
+        rainbowBtn.classList.remove('btn-active');
+        rainbowBtn.textContent = 'Arco-íris: OFF';
+      });
+
+      document.getElementById('swatches').addEventListener('click', (e) => {
+        const sw = e.target.closest('.swatch');
+        if (!sw) return;
+        colorPicker.value = sw.dataset.color;
+        rainbowMode = false;
+        rainbowBtn.classList.remove('btn-active');
+        rainbowBtn.textContent = 'Arco-íris: OFF';
+      });
+
+      rainbowBtn.addEventListener('click', () => {
+        rainbowMode = !rainbowMode;
+        rainbowBtn.classList.toggle('btn-active', rainbowMode);
+        rainbowBtn.textContent = rainbowMode ? 'Arco-íris: ON' : 'Arco-íris: OFF';
+      });
+
+      fillRestBtn.addEventListener('click', fillRemainingWithParticles);
+      clearDrawBtn.addEventListener('click', resetDrawState);
+
+      // Eventos de Pointer (Mouse + Touch) para o Modo Desenho
+      function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        return [
+          ((e.clientX - rect.left) / rect.width) * CANVAS_SIZE,
+          ((e.clientY - rect.top) / rect.height) * CANVAS_SIZE
+        ];
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (mode !== 'draw') return;
+        canvas.setPointerCapture(e.pointerId);
+        isDrawing = true;
+        const [x, y] = getCanvasCoords(e);
+        lastDrawX = x;
+        lastDrawY = y;
+        paintStamp(x, y);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (mode !== 'draw' || !isDrawing) return;
+        const [x, y] = getCanvasCoords(e);
+        const dist = Math.hypot(x - lastDrawX, y - lastDrawY);
+        const steps = Math.max(1, Math.ceil(dist / (brushRadius * 0.45)));
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          paintStamp(
+            lastDrawX + (x - lastDrawX) * t,
+            lastDrawY + (y - lastDrawY) * t
+          );
         }
+        lastDrawX = x;
+        lastDrawY = y;
       });
 
-      // Drag and drop na área do canvas
+      const stopDrawing = () => { isDrawing = false; };
+      canvas.addEventListener('pointerup', stopDrawing);
+      canvas.addEventListener('pointercancel', stopDrawing);
+
+      // Drag and drop (funciona no modo upload)
       ['dragenter', 'dragover'].forEach((ev) => {
         dropZone.addEventListener(ev, (e) => {
           e.preventDefault();
-          dropZone.classList.add('dragover');
+          if (mode === 'upload') dropZone.classList.add('dragover');
         });
       });
 
@@ -804,6 +1323,7 @@
       frameBuf32.fill(BG_COLOR);
       ctx.putImageData(frameImageData, 0, 0);
       loadDefaultTarget();
+      animId = requestAnimationFrame(tick);
     })();
   </script>
 </body>
